@@ -2,10 +2,11 @@ package main
 
 import (
 	"bufio"
+	"cmp"
 	"fmt"
 	"os"
 	"path/filepath"
-	"strconv"
+	"slices"
 )
 
 const puzzleInput = "puzzle_input.txt"
@@ -73,38 +74,18 @@ func main() {
 	fmt.Printf("total inventory items: %d\n", inventory.TotalItems())
 	fmt.Printf("unique inventory items: %d\n", inventory.TotalUniqueItems())
 
-	topInventoryEntries := map[string]*InventoryEntry{
-		"first":  {},
-		"second": {},
-		"third":  {},
+	sortedInventory := []InventoryEntry{}
+	for _, entry := range inventory {
+		sortedInventory = append(sortedInventory, *entry)
 	}
-	for _, inventoryEntry := range inventory {
-		itemCount := inventoryEntry.count
-		if itemCount > topInventoryEntries["first"].count {
-			topInventoryEntries["third"] = topInventoryEntries["second"]
-			topInventoryEntries["second"] = topInventoryEntries["first"]
-			topInventoryEntries["first"] = inventoryEntry
-			continue
-		}
-		if itemCount > topInventoryEntries["second"].count {
-			topInventoryEntries["third"] = topInventoryEntries["second"]
-			topInventoryEntries["second"] = inventoryEntry
-			continue
-		}
-		if itemCount > topInventoryEntries["third"].count {
-			topInventoryEntries["third"] = inventoryEntry
-		}
+	slices.SortFunc(sortedInventory, func(a, b InventoryEntry) int {
+		return cmp.Compare(a.count, b.count)
+	})
+	for _, entry := range sortedInventory[:3] {
+		fmt.Println(entry)
+	}
+	for _, entry := range sortedInventory[len(sortedInventory)-3:] {
+		fmt.Println(entry)
 	}
 
-	answer := 1
-	for k, v := range topInventoryEntries {
-		numberId, err := strconv.Atoi(v.id)
-		if err != nil {
-			fmt.Println("unable to convert item id to int")
-		}
-		answer *= numberId
-		fmt.Printf("%s: %+v\n", k, *v)
-	}
-	fmt.Printf("First puzzel answer = %d\n", answer)
-	// inventory.PrintInventory()
 }
